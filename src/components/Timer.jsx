@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useId } from "react";
 import {
   BellOff,
   BellRing,
@@ -119,216 +119,427 @@ function playChime(type) {
 }
 
 function MascotBoyClassic({ state }) {
+  const uid = useId();
+  const capGradId = `boy-cap-${uid}`;
+  const hoodieGradId = `boy-hoodie-${uid}`;
+  const hairGradId = `boy-hair-${uid}`;
+
   return (
     <svg viewBox="0 0 116 170" width="108" height="158" style={{ overflow: "visible" }}>
-      {/* Neck */}
-      <rect x="48" y="122" width="20" height="12" rx="5" fill="#F4C49A"/>
+      <defs>
+        <linearGradient id={capGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#8BB0FF" />
+          <stop offset="100%" stopColor="#5D84E8" />
+        </linearGradient>
+        <linearGradient id={hoodieGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#7C9EEB" />
+          <stop offset="100%" stopColor="#5C7FD4" />
+        </linearGradient>
+        <linearGradient id={hairGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#5E3C26" />
+          <stop offset="100%" stopColor="#3E2515" />
+        </linearGradient>
+      </defs>
 
-      {/* Face */}
-      <ellipse cx="58" cy="98" rx="30" ry="36" fill="#FDDCBE" stroke="#cda58a" strokeWidth="1"/>
+      {/* Cozy hoodie shoulders */}
+      <path
+        d="M22 156 C22 138, 36 130, 58 130 C80 130, 94 138, 94 156 C94 160, 90 162, 85 162 L31 162 C26 162, 22 160, 22 156 Z"
+        fill={`url(#${hoodieGradId})`}
+      />
+      {/* Hoodie collar / hood rim */}
+      <path
+        d="M36 134 Q58 144 80 134 Q76 127 58 127 Q40 127 36 134 Z"
+        fill="#4E70C4"
+      />
+      {/* Hoodie drawstrings */}
+      <path d="M51 140 L49 154" stroke="#FFF4E8" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M65 140 L67 154" stroke="#FFF4E8" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="49" cy="155" r="1.8" fill="#FFF4E8" />
+      <circle cx="67" cy="155" r="1.8" fill="#FFF4E8" />
+
+      {/* Neck & subtle chin shadow */}
+      <rect x="49" y="121" width="18" height="14" rx="6" fill="#F4C49A" />
+      <path d="M49 125 Q58 131 67 125 L67 121 L49 121 Z" fill="#E6AE82" opacity="0.7" />
+
+      {/* Back hair silhouette */}
+      <path
+        d="M24 88 C21 70, 32 54, 58 54 C84 54, 95 70, 92 88 C93 96, 91 104, 87 108 L29 108 C25 104, 23 96, 24 88 Z"
+        fill={`url(#${hairGradId})`}
+      />
 
       {/* Ears */}
-      <ellipse cx="27" cy="98" rx="6" ry="8" fill="#FDDCBE"/>
-      <ellipse cx="27" cy="98" rx="3" ry="5" fill="#F4B090"/>
-      <ellipse cx="89" cy="98" rx="6" ry="8" fill="#FDDCBE"/>
-      <ellipse cx="89" cy="98" rx="3" ry="5" fill="#F4B090"/>
+      <ellipse cx="27" cy="98" rx="5.5" ry="7.5" fill="#FDDCBE" stroke="#E2B492" strokeWidth="0.9" />
+      <ellipse cx="27.5" cy="98.5" rx="2.8" ry="4.2" fill="#F4B090" />
+      <ellipse cx="89" cy="98" rx="5.5" ry="7.5" fill="#FDDCBE" stroke="#E2B492" strokeWidth="0.9" />
+      <ellipse cx="88.5" cy="98.5" rx="2.8" ry="4.2" fill="#F4B090" />
 
-      {/* Side hair */}
-      <path d="M28 78 Q22 94 24 110" fill="none" stroke="#3d2710" strokeWidth="8" strokeLinecap="round"/>
-      <path d="M90 78 Q96 94 94 110" fill="none" stroke="#3d2710" strokeWidth="8" strokeLinecap="round"/>
-      {/* Bangs */}
-      <path d="M34 70 Q32 78 35 84" fill="none" stroke="#3d2710" strokeWidth="6" strokeLinecap="round"/>
-      <path d="M44 66 Q42 76 44 84" fill="none" stroke="#3d2710" strokeWidth="5.5" strokeLinecap="round"/>
-      <path d="M52 64 Q51 74 52 84" fill="none" stroke="#3d2710" strokeWidth="5" strokeLinecap="round"/>
-      <path d="M62 64 Q63 74 62 84" fill="none" stroke="#3d2710" strokeWidth="5" strokeLinecap="round"/>
-      <path d="M71 65 Q73 76 71 84" fill="none" stroke="#3d2710" strokeWidth="5.5" strokeLinecap="round"/>
+      {/* Soft rounded chibi face */}
+      <path
+        d="M29 94 C29 71, 41 62, 58 62 C75 62, 87 71, 87 94 C87 116, 74 129, 58 129 C42 129, 29 116, 29 94 Z"
+        fill="#FDDCBE"
+        stroke="#E2B492"
+        strokeWidth="1"
+      />
 
-      {/* Cap dome */}
-      <path d="M22 75 Q42 40 58 42 Q74 40 94 75 Q92 85 80 92 Q62 96 58 96 Q54 96 36 92 Q24 85 22 75 Z" fill="#7da3ff" stroke="#4f78d6" strokeWidth="2"/>
-      <path d="M26 76 Q58 60 90 76" fill="#abc7ff"/>
-      <path d="M29 77 Q58 65 87 77" fill="none" stroke="#4f78d6" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="58" cy="46" r="5" fill="#ffd154"/>
+      {/* Fluffy layered bangs & side tufts */}
+      <path
+        d="M27 89 C27 72, 39 58, 58 58 C77 58, 89 72, 89 89 C88 83, 84 78, 81 84 C78 76, 72 72, 68 83 C65 73, 59 69, 55 82 C51 71, 45 73, 42 83 C38 74, 32 78, 30 86 Z"
+        fill={`url(#${hairGradId})`}
+      />
+      {/* Subtle hair highlight */}
+      <path
+        d="M39 70 Q58 63 77 70"
+        fill="none"
+        stroke="#785137"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
 
-      {/* Sparkles around head */}
-      <polygon points="50,26 53,34 61,34 55,38 58,46 50,41 42,46 45,38 39,34 47,34" fill="#fff7c9" opacity="0.8"/>
+      {/* Cap dome (sits cleanly above forehead) */}
+      <path
+        d="M25 69 C26 44, 41 36, 58 36 C75 36, 90 44, 91 69 Z"
+        fill={`url(#${capGradId})`}
+        stroke="#4B72D1"
+        strokeWidth="1.6"
+      />
+      {/* Cap front panel seam & highlight */}
+      <path
+        d="M42 66 C44 45, 50 37, 58 37 C66 37, 72 45, 74 66"
+        fill="#A5C3FF"
+        opacity="0.35"
+      />
+      {/* Cap top button */}
+      <circle cx="58" cy="35" r="3.8" fill="#FFD35C" stroke="#E5A93B" strokeWidth="1" />
+      {/* Cap curved brim */}
+      <path
+        d="M22 69 Q58 59 94 69 Q95 73 90 74 Q58 65 26 74 Q21 73 22 69 Z"
+        fill="#4E75D6"
+        stroke="#3F63BF"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M28 70 Q58 62 88 70"
+        fill="none"
+        stroke="#A7C4FF"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
 
-      {/* Glasses */}
-      {state !== "sleeping" && (
-        <g>
-          <rect x="32" y="90" width="20" height="14" rx="7" fill="rgba(255,255,255,0.4)" stroke="#4f78d6" strokeWidth="2"/>
-          <rect x="64" y="90" width="20" height="14" rx="7" fill="rgba(255,255,255,0.4)" stroke="#4f78d6" strokeWidth="2"/>
-          <path d="M52 97 Q58 95 64 97" fill="none" stroke="#4f78d6" strokeWidth="2"/>
-          <line x1="26" y1="97" x2="32" y2="97" stroke="#4f78d6" strokeWidth="1.8"/>
-          <line x1="84" y1="97" x2="90" y2="97" stroke="#4f78d6" strokeWidth="1.8"/>
-        </g>
+      {/* Cute little sparkle near cap */}
+      {state === "studying" && (
+        <path
+          d="M98 42 L100 47 L105 49 L100 51 L98 56 L96 51 L91 49 L96 47 Z"
+          fill="#FFD35C"
+          opacity="0.9"
+        />
       )}
 
-      {/* Nose */}
-      <ellipse cx="58" cy="106" rx="3" ry="2" fill="#f2a97e"/>
+      {/* Rosy cheeks */}
+      <ellipse cx="37" cy="107" rx="7" ry="4" fill="#FF9E9E" opacity={state === "studying" ? 0.65 : 0.45} />
+      <ellipse cx="79" cy="107" rx="7" ry="4" fill="#FF9E9E" opacity={state === "studying" ? 0.65 : 0.45} />
 
-      {/* States */}
+      {/* Cute small nose */}
+      <path d="M56.5 104.5 Q58 106.2 59.5 104.5" fill="none" stroke="#DF9F79" strokeWidth="1.7" strokeLinecap="round" />
+
+      {/* State-specific eyes, brows & mouth */}
       {state === "idle" && (
         <>
-          <g className="mascot-blink" style={{ transformOrigin: "44px 96px" }}>
-            <circle cx="44" cy="96" r="5" fill="#3b2a21"/>
-            <circle cx="44" cy="94" r="1.4" fill="#fff"/>
-            <circle cx="46" cy="97" r="2" fill="#80d2ff"/>
+          {/* Relaxed eyebrows */}
+          <path d="M38 85 Q43 83 48 85" fill="none" stroke="#4A2E1B" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M68 85 Q73 83 78 85" fill="none" stroke="#4A2E1B" strokeWidth="1.7" strokeLinecap="round" />
+
+          {/* Expressive blinking eyes */}
+          <g className="mascot-blink" style={{ transformOrigin: "43px 96px" }}>
+            <ellipse cx="43" cy="96" rx="4.6" ry="5.2" fill="#231710" />
+            <ellipse cx="43" cy="98.5" rx="3.2" ry="1.8" fill="#5D84E8" opacity="0.55" />
+            <circle cx="41.4" cy="94" r="1.7" fill="#FFFFFF" />
+            <circle cx="44.8" cy="97.8" r="0.8" fill="#FFFFFF" />
           </g>
-          <g className="mascot-blink" style={{ transformOrigin: "72px 96px" }}>
-            <circle cx="72" cy="96" r="5" fill="#3b2a21"/>
-            <circle cx="72" cy="94" r="1.4" fill="#fff"/>
-            <circle cx="74" cy="97" r="2" fill="#80d2ff"/>
+          <g className="mascot-blink" style={{ transformOrigin: "73px 96px" }}>
+            <ellipse cx="73" cy="96" rx="4.6" ry="5.2" fill="#231710" />
+            <ellipse cx="73" cy="98.5" rx="3.2" ry="1.8" fill="#5D84E8" opacity="0.55" />
+            <circle cx="71.4" cy="94" r="1.7" fill="#FFFFFF" />
+            <circle cx="74.8" cy="97.8" r="0.8" fill="#FFFFFF" />
           </g>
-          <path d="M50 113 Q58 121 66 113" fill="none" stroke="#e39076" strokeWidth="2.5" strokeLinecap="round"/>
-          <path d="M52 111 Q58 117 64 111" fill="none" stroke="#fff3e2" strokeWidth="1.7" strokeLinecap="round"/>
+
+          {/* Warm gentle smile */}
+          <path d="M52 113 Q58 118.5 64 113" fill="none" stroke="#C87D60" strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
 
       {state === "studying" && (
         <>
-          <ellipse cx="44" cy="96" rx="5" ry="4" fill="#3b2a21"/>
-          <ellipse cx="45" cy="94" rx="1.6" ry="1.6" fill="#fff"/>
-          <ellipse cx="72" cy="96" rx="5" ry="4" fill="#3b2a21"/>
-          <ellipse cx="73" cy="94" rx="1.6" ry="1.6" fill="#fff"/>
-          <path d="M52 114 Q58 118 64 114" fill="none" stroke="#c26b58" strokeWidth="2.3" strokeLinecap="round"/>
-          <ellipse cx="69" cy="114" rx="5" ry="4" fill="#ffb2ae" transform="rotate(-22,69,114)"/>
-          <line x1="69" y1="111.5" x2="69" y2="115.5" stroke="#d06d52" strokeWidth="1.2" transform="rotate(-22,69,114)"/>
-          <path d="M54 84 Q58 78 62 84" fill="none" stroke="#3d2710" strokeWidth="2" strokeLinecap="round"/>
+          {/* Determined eyebrows */}
+          <path d="M38 84 L48 86.5" fill="none" stroke="#4A2E1B" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M78 84 L68 86.5" fill="none" stroke="#4A2E1B" strokeWidth="1.9" strokeLinecap="round" />
+
+          {/* Focused eyes */}
+          <ellipse cx="43" cy="96.5" rx="4.6" ry="4.4" fill="#231710" />
+          <ellipse cx="43" cy="98.5" rx="3" ry="1.5" fill="#5D84E8" opacity="0.6" />
+          <circle cx="41.4" cy="94.8" r="1.6" fill="#FFFFFF" />
+          <circle cx="44.8" cy="98" r="0.75" fill="#FFFFFF" />
+
+          <ellipse cx="73" cy="96.5" rx="4.6" ry="4.4" fill="#231710" />
+          <ellipse cx="73" cy="98.5" rx="3" ry="1.5" fill="#5D84E8" opacity="0.6" />
+          <circle cx="71.4" cy="94.8" r="1.6" fill="#FFFFFF" />
+          <circle cx="74.8" cy="98" r="0.75" fill="#FFFFFF" />
+
+          {/* Cute confident smile */}
+          <path d="M52 113.5 Q58 117.5 64 113" fill="none" stroke="#C87D60" strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
 
       {state === "sleeping" && (
         <>
-          <path d="M37 95 Q44 90 51 95" fill="none" stroke="#2e1e0e" strokeWidth="2.8" strokeLinecap="round"/>
-          <path d="M65 95 Q72 90 79 95" fill="none" stroke="#2e1e0e" strokeWidth="2.8" strokeLinecap="round"/>
-          <path d="M52 116 Q58 117 64 116" fill="none" stroke="#c47a5a" strokeWidth="2" strokeLinecap="round"/>
-          <text className="z1" x="81" y="72" fontSize="12" fontWeight="800" fill="#8B7FF0" fontFamily="sans-serif">z</text>
-          <text className="z2" x="89" y="59" fontSize="16" fontWeight="800" fill="#8B7FF0" fontFamily="sans-serif">z</text>
-          <text className="z3" x="97" y="45" fontSize="20" fontWeight="800" fill="#8B7FF0" fontFamily="sans-serif">z</text>
+          {/* Soft resting brows */}
+          <path d="M38 86 Q43 84.5 48 86" fill="none" stroke="#4A2E1B" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+          <path d="M68 86 Q73 84.5 78 86" fill="none" stroke="#4A2E1B" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+
+          {/* Peaceful closed eyes */}
+          <path d="M37 96 Q43 91 49 96" fill="none" stroke="#3B2516" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M67 96 Q73 91 79 96" fill="none" stroke="#3B2516" strokeWidth="2.4" strokeLinecap="round" />
+
+          {/* Peaceful sleepy mouth */}
+          <ellipse cx="58" cy="114.5" rx="2.6" ry="2" fill="#D5876C" opacity="0.85" />
+
+          {/* Floating Zzz */}
+          <text className="z1" x="84" y="70" fontSize="11" fontWeight="800" fill="#8B7FF0" fontFamily="sans-serif">z</text>
+          <text className="z2" x="92" y="57" fontSize="15" fontWeight="800" fill="#8B7FF0" fontFamily="sans-serif">z</text>
+          <text className="z3" x="100" y="43" fontSize="19" fontWeight="800" fill="#8B7FF0" fontFamily="sans-serif">z</text>
         </>
       )}
 
-      {/* Cheeks */}
-      <ellipse cx="36" cy="108" rx="8" ry="4.5" fill="#ff9b9b" opacity={state === "studying" ? 0.8 : 0.55}/>
-      <ellipse cx="80" cy="108" rx="8" ry="4.5" fill="#ff9b9b" opacity={state === "studying" ? 0.8 : 0.55}/>
+      {/* Sleek round wire-frame glasses */}
+      {state !== "sleeping" && (
+        <g>
+          <circle cx="43" cy="96" r="10.2" fill="rgba(255, 255, 255, 0.22)" stroke="#485B82" strokeWidth="1.7" />
+          <circle cx="73" cy="96" r="10.2" fill="rgba(255, 255, 255, 0.22)" stroke="#485B82" strokeWidth="1.7" />
+          {/* Subtle lens shine */}
+          <path d="M37 91 L40 88" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.65" />
+          <path d="M67 91 L70 88" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.65" />
+          {/* Bridge & temples */}
+          <path d="M53.2 95.5 Q58 93.5 62.8 95.5" fill="none" stroke="#485B82" strokeWidth="1.7" strokeLinecap="round" />
+          <line x1="29.5" y1="95" x2="32.8" y2="95.5" stroke="#485B82" strokeWidth="1.5" strokeLinecap="round" />
+          <line x1="83.2" y1="95.5" x2="86.5" y2="95" stroke="#485B82" strokeWidth="1.5" strokeLinecap="round" />
+        </g>
+      )}
     </svg>
   );
 }
 
 function MascotGirlClassic({ state }) {
+  const uid = useId();
+  const hairGradId = `girl-hair-${uid}`;
+  const outfitGradId = `girl-outfit-${uid}`;
+  const bowGradId = `girl-bow-${uid}`;
+
   return (
     <svg viewBox="0 0 116 170" width="108" height="158" style={{ overflow: "visible" }}>
-      {/* Long hair behind - flows down */}
-      <path d="M20 70 Q15 100 18 130 Q20 145 30 150" fill="#5a3825" />
-      <path d="M96 70 Q101 100 98 130 Q96 145 86 150" fill="#5a3825" />
+      <defs>
+        <linearGradient id={hairGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#663E28" />
+          <stop offset="100%" stopColor="#422515" />
+        </linearGradient>
+        <linearGradient id={outfitGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#FA9FB5" />
+          <stop offset="100%" stopColor="#E47390" />
+        </linearGradient>
+        <linearGradient id={bowGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FFB0C2" />
+          <stop offset="100%" stopColor="#FF6B93" />
+        </linearGradient>
+      </defs>
 
-      {/* Neck */}
-      <rect x="48" y="122" width="20" height="12" rx="4" fill="#F4C49A"/>
+      {/* Long flowing back hair */}
+      <path
+        d="M21 82 C15 104, 15 134, 24 150 C29 156, 36 155, 39 148 L77 148 C80 155, 87 156, 92 150 C101 134, 101 104, 95 82 C92 54, 77 44, 58 44 C39 44, 24 54, 21 82 Z"
+        fill={`url(#${hairGradId})`}
+      />
 
-      {/* Face oval */}
-      <ellipse cx="58" cy="98" rx="30" ry="36" fill="#FDDCBE"/>
+      {/* Cozy cardigan shoulders */}
+      <path
+        d="M22 156 C22 138, 36 130, 58 130 C80 130, 94 138, 94 156 C94 160, 90 162, 85 162 L31 162 C26 162, 22 160, 22 156 Z"
+        fill={`url(#${outfitGradId})`}
+      />
+      {/* Peter-Pan collar */}
+      <path
+        d="M41 131 Q49 142 58 137 Q52 128 45 128 Z"
+        fill="#FFF5EE"
+        stroke="#F0D8CA"
+        strokeWidth="0.9"
+      />
+      <path
+        d="M75 131 Q67 142 58 137 Q64 128 71 128 Z"
+        fill="#FFF5EE"
+        stroke="#F0D8CA"
+        strokeWidth="0.9"
+      />
+      {/* Cardigan front seam & button */}
+      <line x1="58" y1="138" x2="58" y2="162" stroke="#D15E7B" strokeWidth="1.2" opacity="0.55" />
+      <circle cx="58" cy="147" r="2.1" fill="#FFF5EE" />
 
-      {/* Ears */}
-      <ellipse cx="27" cy="98" rx="5.5" ry="8" fill="#FDDCBE"/>
-      <ellipse cx="27" cy="98" rx="3" ry="5" fill="#F4B090"/>
-      <ellipse cx="89" cy="98" rx="5.5" ry="8" fill="#FDDCBE"/>
-      <ellipse cx="89" cy="98" rx="3" ry="5" fill="#F4B090"/>
+      {/* Neck & subtle chin shadow */}
+      <rect x="49" y="121" width="18" height="14" rx="6" fill="#F4C49A" />
+      <path d="M49 125 Q58 131 67 125 L67 121 L49 121 Z" fill="#E6AE82" opacity="0.7" />
 
-      {/* Hair mass top */}
-      <ellipse cx="58" cy="62" rx="34" ry="22" fill="#5a3825"/>
+      {/* Ears & tiny gold stud earrings */}
+      <ellipse cx="27" cy="98" rx="5.5" ry="7.5" fill="#FDDCBE" stroke="#E2B492" strokeWidth="0.9" />
+      <ellipse cx="27.5" cy="98.5" rx="2.8" ry="4.2" fill="#F4B090" />
+      <circle cx="26.5" cy="105.5" r="2.3" fill="#FFD35C" stroke="#E5A93B" strokeWidth="0.7" />
+      <ellipse cx="89" cy="98" rx="5.5" ry="7.5" fill="#FDDCBE" stroke="#E2B492" strokeWidth="0.9" />
+      <ellipse cx="88.5" cy="98.5" rx="2.8" ry="4.2" fill="#F4B090" />
+      <circle cx="89.5" cy="105.5" r="2.3" fill="#FFD35C" stroke="#E5A93B" strokeWidth="0.7" />
 
-      {/* Soft wavy bangs */}
-      <path d="M30 68 Q35 78 32 86" fill="none" stroke="#5a3825" strokeWidth="8" strokeLinecap="round"/>
-      <path d="M40 62 Q44 75 40 84" fill="none" stroke="#5a3825" strokeWidth="7" strokeLinecap="round"/>
-      <path d="M50 58 Q52 72 49 82" fill="none" stroke="#5a3825" strokeWidth="6" strokeLinecap="round"/>
-      <path d="M60 57 Q58 71 61 81" fill="none" stroke="#5a3825" strokeWidth="6" strokeLinecap="round"/>
-      <path d="M70 59 Q68 73 71 82" fill="none" stroke="#5a3825" strokeWidth="6" strokeLinecap="round"/>
-      <path d="M80 64 Q76 76 80 85" fill="none" stroke="#5a3825" strokeWidth="7" strokeLinecap="round"/>
+      {/* Soft rounded chibi face */}
+      <path
+        d="M29 94 C29 71, 41 62, 58 62 C75 62, 87 71, 87 94 C87 116, 74 129, 58 129 C42 129, 29 116, 29 94 Z"
+        fill="#FDDCBE"
+        stroke="#E2B492"
+        strokeWidth="1"
+      />
 
-      {/* Side hair flowing down */}
-      <path d="M24 72 Q16 85 18 105 Q19 120 24 135" fill="none" stroke="#5a3825" strokeWidth="10" strokeLinecap="round"/>
-      <path d="M92 72 Q100 85 98 105 Q97 120 92 135" fill="none" stroke="#5a3825" strokeWidth="10" strokeLinecap="round"/>
+      {/* Side-framing hair locks */}
+      <path
+        d="M29 76 C23 86, 22 106, 27 125 C31 120, 32 106, 31 92 Z"
+        fill={`url(#${hairGradId})`}
+      />
+      <path
+        d="M87 76 C93 86, 94 106, 89 125 C85 120, 84 106, 85 92 Z"
+        fill={`url(#${hairGradId})`}
+      />
+
+      {/* Top hair & soft parted bangs */}
+      <path
+        d="M26 84 C26 60, 39 46, 58 46 C77 46, 90 60, 90 84 C87 76, 82 72, 77 81 C74 71, 67 68, 62 79 C59 71, 56 69, 53 79 C48 68, 41 72, 38 82 C34 73, 29 77, 26 84 Z"
+        fill={`url(#${hairGradId})`}
+      />
+      {/* Subtle hair highlight */}
+      <path
+        d="M36 62 Q58 52 80 62"
+        fill="none"
+        stroke="#85563A"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
 
       {/* Cute bow headband */}
-      <path d="M26 62 Q58 52 90 62" fill="none" stroke="#FF9EAA" strokeWidth="4" strokeLinecap="round"/>
-      {/* Bow */}
-      <ellipse cx="78" cy="54" rx="10" ry="7" fill="#FF9EAA"/>
-      <ellipse cx="92" cy="54" rx="10" ry="7" fill="#FF9EAA"/>
-      <circle cx="85" cy="54" r="5" fill="#FF6B9D"/>
-      <circle cx="85" cy="54" r="2.5" fill="#FF9EAA"/>
+      <path
+        d="M26 64 Q58 49 90 64"
+        fill="none"
+        stroke="#FF8FA8"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+      {/* Sculpted bow */}
+      <path
+        d="M78 52 C70 43, 64 51, 71 57 C74 59, 77 56, 78 52 Z"
+        fill={`url(#${bowGradId})`}
+        stroke="#E45C84"
+        strokeWidth="1"
+      />
+      <path
+        d="M81 51 C88 41, 96 47, 90 55 C87 58, 83 55, 81 51 Z"
+        fill={`url(#${bowGradId})`}
+        stroke="#E45C84"
+        strokeWidth="1"
+      />
+      <circle cx="79.5" cy="52" r="3.8" fill="#FF5C8A" stroke="#E45C84" strokeWidth="0.9" />
+      <circle cx="78.5" cy="50.8" r="1.2" fill="#FFD2DF" />
 
-      {/* Small earrings */}
-      <circle cx="26" cy="108" r="3" fill="#FFD700"/>
-      <circle cx="90" cy="108" r="3" fill="#FFD700"/>
+      {/* Cute sparkle when studying */}
+      {state === "studying" && (
+        <path
+          d="M98 38 L100 43 L105 45 L100 47 L98 52 L96 47 L91 45 L96 43 Z"
+          fill="#FFD35C"
+          opacity="0.9"
+        />
+      )}
 
-      {/* Nose */}
-      <ellipse cx="58" cy="107" rx="2.5" ry="1.8" fill="#F4B090"/>
+      {/* Rosy cheeks */}
+      <ellipse cx="37" cy="107" rx="7" ry="4" fill="#FF9E9E" opacity={state === "studying" ? 0.65 : 0.45} />
+      <ellipse cx="79" cy="107" rx="7" ry="4" fill="#FF9E9E" opacity={state === "studying" ? 0.65 : 0.45} />
 
-      {/* State-specific: eyes + mouth */}
+      {/* Cute small nose */}
+      <path d="M56.5 104.5 Q58 106.2 59.5 104.5" fill="none" stroke="#DF9F79" strokeWidth="1.7" strokeLinecap="round" />
+
+      {/* State-specific eyes, brows & mouth */}
       {state === "idle" && (
         <>
-          {/* Eyes with cute eyelashes */}
-          <g className="mascot-blink" style={{ transformOrigin: "44px 96px" }}>
-            <ellipse cx="44" cy="96" rx="4.5" ry="5" fill="#1e1208"/>
-            <ellipse cx="45.5" cy="94" r="1.8" fill="white"/>
-            {/* Eyelashes */}
-            <path d="M38 91 L36 88" stroke="#1e1208" strokeWidth="1.5" strokeLinecap="round"/>
-            <path d="M40 89 L39 86" stroke="#1e1208" strokeWidth="1.5" strokeLinecap="round"/>
-            <path d="M44 88 L44 85" stroke="#1e1208" strokeWidth="1.5" strokeLinecap="round"/>
+          {/* Soft eyebrows */}
+          <path d="M38 85 Q43 83 48 85" fill="none" stroke="#4A2E1B" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M68 85 Q73 83 78 85" fill="none" stroke="#4A2E1B" strokeWidth="1.6" strokeLinecap="round" />
+
+          {/* Expressive blinking eyes with delicate eyelashes */}
+          <g className="mascot-blink" style={{ transformOrigin: "43px 96px" }}>
+            <ellipse cx="43" cy="96" rx="4.7" ry="5.3" fill="#231710" />
+            <ellipse cx="43" cy="98.6" rx="3.2" ry="1.8" fill="#D46F8C" opacity="0.55" />
+            <circle cx="41.4" cy="94" r="1.75" fill="#FFFFFF" />
+            <circle cx="44.8" cy="97.8" r="0.85" fill="#FFFFFF" />
+            <path d="M38.5 92.5 L36.5 90" stroke="#231710" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M40.5 91 L39.5 88.5" stroke="#231710" strokeWidth="1.3" strokeLinecap="round" />
           </g>
-          <g className="mascot-blink" style={{ transformOrigin: "72px 96px" }}>
-            <ellipse cx="72" cy="96" rx="4.5" ry="5" fill="#1e1208"/>
-            <ellipse cx="73.5" cy="94" r="1.8" fill="white"/>
-            {/* Eyelashes */}
-            <path d="M78 91 L80 88" stroke="#1e1208" strokeWidth="1.5" strokeLinecap="round"/>
-            <path d="M76 89 L77 86" stroke="#1e1208" strokeWidth="1.5" strokeLinecap="round"/>
-            <path d="M72 88 L72 85" stroke="#1e1208" strokeWidth="1.5" strokeLinecap="round"/>
+          <g className="mascot-blink" style={{ transformOrigin: "73px 96px" }}>
+            <ellipse cx="73" cy="96" rx="4.7" ry="5.3" fill="#231710" />
+            <ellipse cx="73" cy="98.6" rx="3.2" ry="1.8" fill="#D46F8C" opacity="0.55" />
+            <circle cx="71.4" cy="94" r="1.75" fill="#FFFFFF" />
+            <circle cx="74.8" cy="97.8" r="0.85" fill="#FFFFFF" />
+            <path d="M77.5 92.5 L79.5 90" stroke="#231710" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M75.5 91 L76.5 88.5" stroke="#231710" strokeWidth="1.3" strokeLinecap="round" />
           </g>
-          {/* Cute smile */}
-          <path d="M50 114 Q58 121 66 114" fill="none" stroke="#c47a5a" strokeWidth="2.2" strokeLinecap="round"/>
+
+          {/* Warm gentle smile */}
+          <path d="M52 113 Q58 118.5 64 113" fill="none" stroke="#C87D60" strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
 
       {state === "studying" && (
         <>
-          {/* Focused eyes - slightly squinted with determination */}
-          <ellipse cx="44" cy="96" rx="4.5" ry="4" fill="#1e1208"/>
-          <ellipse cx="45.5" cy="94.5" r="1.5" fill="white"/>
-          <rect x="37" y="88" width="14" height="5" rx="1" fill="#FDDCBE"/>
-          <path d="M37 92 Q44 88 51 92" fill="#FDDCBE" stroke="#3d2a1a" strokeWidth="1.5" strokeLinecap="round"/>
+          {/* Determined eyebrows */}
+          <path d="M38 84 L48 86.5" fill="none" stroke="#4A2E1B" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M78 84 L68 86.5" fill="none" stroke="#4A2E1B" strokeWidth="1.8" strokeLinecap="round" />
 
-          <ellipse cx="72" cy="96" rx="4.5" ry="4" fill="#1e1208"/>
-          <ellipse cx="73.5" cy="94.5" r="1.5" fill="white"/>
-          <rect x="65" y="88" width="14" height="5" rx="1" fill="#FDDCBE"/>
-          <path d="M65 92 Q72 88 79 92" fill="#FDDCBE" stroke="#3d2a1a" strokeWidth="1.5" strokeLinecap="round"/>
+          {/* Focused eyes */}
+          <ellipse cx="43" cy="96.5" rx="4.7" ry="4.4" fill="#231710" />
+          <ellipse cx="43" cy="98.5" rx="3" ry="1.5" fill="#D46F8C" opacity="0.6" />
+          <circle cx="41.4" cy="94.8" r="1.65" fill="#FFFFFF" />
+          <circle cx="44.8" cy="98" r="0.75" fill="#FFFFFF" />
+          <path d="M38.5 93.2 L36.5 91.2" stroke="#231710" strokeWidth="1.4" strokeLinecap="round" />
 
-          {/* Playful smile with tongue sticking out */}
-          <path d="M50 114 Q55 118 60 115 Q62 113 63 112" fill="none" stroke="#c47a5a" strokeWidth="2" strokeLinecap="round"/>
-          <ellipse cx="66" cy="114" rx="5" ry="4" fill="#FF9EAA" transform="rotate(-15,66,114)"/>
-          <line x1="66" y1="111.5" x2="66" y2="115.5" stroke="#FF6B9D" strokeWidth="1" strokeLinecap="round" transform="rotate(-15,66,114)"/>
+          <ellipse cx="73" cy="96.5" rx="4.7" ry="4.4" fill="#231710" />
+          <ellipse cx="73" cy="98.5" rx="3" ry="1.5" fill="#D46F8C" opacity="0.6" />
+          <circle cx="71.4" cy="94.8" r="1.65" fill="#FFFFFF" />
+          <circle cx="74.8" cy="98" r="0.75" fill="#FFFFFF" />
+          <path d="M77.5 93.2 L79.5 91.2" stroke="#231710" strokeWidth="1.4" strokeLinecap="round" />
+
+          {/* Cute confident smile */}
+          <path d="M52 113.5 Q58 117.5 64 113" fill="none" stroke="#C87D60" strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
 
       {state === "sleeping" && (
         <>
-          {/* Peaceful closed eyes */}
-          <path d="M37 95 Q44 89 51 95" fill="none" stroke="#2e1e0e" strokeWidth="2.5" strokeLinecap="round"/>
-          <path d="M65 95 Q72 89 79 95" fill="none" stroke="#2e1e0e" strokeWidth="2.5" strokeLinecap="round"/>
-          {/* Small eyelashes even when closed */}
-          <path d="M38 93 L36 91" stroke="#2e1e0e" strokeWidth="1" strokeLinecap="round"/>
-          <path d="M78 93 L80 91" stroke="#2e1e0e" strokeWidth="1" strokeLinecap="round"/>
-          {/* Peaceful mouth */}
-          <path d="M52 116 Q58 117 64 116" fill="none" stroke="#c47a5a" strokeWidth="2" strokeLinecap="round"/>
-          {/* ZZZ with hearts */}
-          <text className="z1" x="82" y="72" fontSize="12" fontWeight="800" fill="#FF9EAA" fontFamily="sans-serif">z</text>
-          <text className="z2" x="90" y="59" fontSize="16" fontWeight="800" fill="#FF9EAA" fontFamily="sans-serif">z</text>
-          <text className="z3" x="98" y="44" fontSize="20" fontWeight="800" fill="#FF9EAA" fontFamily="sans-serif">z</text>
+          {/* Soft resting brows */}
+          <path d="M38 86 Q43 84.5 48 86" fill="none" stroke="#4A2E1B" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+          <path d="M68 86 Q73 84.5 78 86" fill="none" stroke="#4A2E1B" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
+
+          {/* Peaceful closed eyes with lashes */}
+          <path d="M37 96 Q43 91 49 96" fill="none" stroke="#3B2516" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M38 94.5 L36.5 92.5" stroke="#3B2516" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M67 96 Q73 91 79 96" fill="none" stroke="#3B2516" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M78 94.5 L79.5 92.5" stroke="#3B2516" strokeWidth="1.2" strokeLinecap="round" />
+
+          {/* Peaceful sleepy mouth */}
+          <ellipse cx="58" cy="114.5" rx="2.6" ry="2" fill="#D5876C" opacity="0.85" />
+
+          {/* Floating Zzz */}
+          <text className="z1" x="84" y="70" fontSize="11" fontWeight="800" fill="#FF8FA8" fontFamily="sans-serif">z</text>
+          <text className="z2" x="92" y="57" fontSize="15" fontWeight="800" fill="#FF8FA8" fontFamily="sans-serif">z</text>
+          <text className="z3" x="100" y="43" fontSize="19" fontWeight="800" fill="#FF8FA8" fontFamily="sans-serif">z</text>
         </>
       )}
-
-      {/* Rosy cheeks - slightly more prominent */}
-      <ellipse cx="35" cy="108" rx="8" ry="4.5" fill="#FFAA88" opacity={state === "studying" ? 0.65 : 0.45}/>
-      <ellipse cx="81" cy="108" rx="8" ry="4.5" fill="#FFAA88" opacity={state === "studying" ? 0.65 : 0.45}/>
     </svg>
   );
 }
