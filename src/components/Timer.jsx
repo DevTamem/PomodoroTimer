@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback, useId } from "react";
 import {
   BellOff,
   BellRing,
+  BookOpen,
+  Check,
   ChevronLeft,
   Coffee,
   Flame,
@@ -31,6 +33,7 @@ const SESSIONS_UNTIL_LONG_BREAK = 4;
 const CIRC = 2 * Math.PI * 88;
 const SETTINGS_KEY = "pomodoroSettings";
 const STATS_KEY = "pomodoroStats";
+const INTENTION_KEY = "pomodoroIntention";
 const DEFAULT_WINDOW_STATE = {
   isAlwaysOnTop: false,
   isFocused: true,
@@ -620,6 +623,9 @@ export default function Timer() {
   const [windowState, setWindowState] = useState(DEFAULT_WINDOW_STATE);
   const [appVersion, setAppVersion] = useState("");
   const [showSettings, setShowSettings] = useState(false);
+  const [intention, setIntention] = useState(() =>
+    readStorage(INTENTION_KEY, { text: "", done: false })
+  );
   const intervalRef = useRef(null);
   const endTimeRef = useRef(null);
   const toastTimeoutRef = useRef(null);
@@ -667,6 +673,10 @@ export default function Timer() {
   }, [stats]);
 
   useEffect(() => {
+    localStorage.setItem(INTENTION_KEY, JSON.stringify(intention));
+  }, [intention]);
+
+  useEffect(() => {
     if (!desktopApi) {
       return undefined;
     }
@@ -709,15 +719,6 @@ export default function Timer() {
       clearTimeout(autoStartTimeoutRef.current);
     };
   }, []);
-
-  // Auto-start helper
-  const scheduleAutoStart = useCallback((delay = 3000) => {
-    clearTimeout(autoStartTimeoutRef.current);
-    autoStartTimeoutRef.current = setTimeout(() => {
-      endTimeRef.current = Date.now() + remaining * 1000;
-      setRunning(true);
-    }, delay);
-  }, [remaining]);
 
   const handleTimerEnd = useCallback(() => {
     clearInterval(intervalRef.current);
@@ -829,7 +830,7 @@ export default function Timer() {
     return () => clearInterval(intervalRef.current);
   }, [running, tick]);
 
-  const toggle = () => {
+  const toggle = useCallback(() => {
     if (!running) {
       // Starting the timer - set the end time
       endTimeRef.current = Date.now() + remaining * 1000;
@@ -838,9 +839,9 @@ export default function Timer() {
       endTimeRef.current = null;
     }
     setRunning((r) => !r);
-  };
+  }, [running, remaining]);
 
-  const reset = () => {
+  const reset = useCallback(() => {
     clearInterval(intervalRef.current);
     clearTimeout(autoStartTimeoutRef.current);
     setRunning(false);
@@ -849,6 +850,20 @@ export default function Timer() {
     setRemaining(focusDurationSeconds);
     setTotal(focusDurationSeconds);
     showToast("Timer reset. Ready when you are.");
+  }, [focusDurationSeconds, showToast]);
+
+  const switchPhase = (nextPhase) => {
+    if (nextPhase === phase) {
+      return;
+    }
+    clearInterval(intervalRef.current);
+    clearTimeout(autoStartTimeoutRef.current);
+    setRunning(false);
+    endTimeRef.current = null;
+    const nextDuration = nextPhase === "study" ? focusDurationSeconds : currentBreakDuration;
+    setPhase(nextPhase);
+    setRemaining(nextDuration);
+    setTotal(nextDuration);
   };
 
   const applyDurations = () => {
@@ -933,7 +948,7 @@ export default function Timer() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [remaining, running, focusDurationSeconds, showSettings]);
+  }, [showSettings, toggle, reset]);
 
   const handleAlwaysOnTop = async () => {
     if (!desktopApi) {
@@ -1011,7 +1026,7 @@ export default function Timer() {
                 cx="100"
                 cy="100"
                 r="88"
-                stroke={isStudy ? "#F4A07A" : "#5DCAA5"}
+                stroke={isStudy ? "#D97252" : "#5E9C82"}
                 strokeDasharray={CIRC}
                 strokeDashoffset={offset}
               />
@@ -1031,6 +1046,17 @@ export default function Timer() {
     );
   }
 
+  const mascotState = running ? (isStudy ? "studying" : "sleeping") : "idle";
+  const companionCaption = running
+    ? isStudy
+      ? "Locked in with you"
+      : isLongBreak
+        ? "Long break — rest well"
+        : "Sip something warm & stretch"
+    : isStudy
+      ? "Ready when you are"
+      : "Break is queued up";
+
   return (
     <div className={`app-shell ${phase}${running ? " pulsing" : ""}${isDesktop ? " desktop" : " web"}`}>
       <DesktopTitleBar
@@ -1043,197 +1069,271 @@ export default function Timer() {
         phase={phase}
       />
 
-      <div className="app">
-      {isDesktop && (
-        <>
-          <div className="deco-blob blob1" />
-          <div className="deco-blob blob2" />
-          <div className="deco-blob blob3" />
-        </>
-      )}
+      <div className="desk-scroll-area">
+        {toast && <div className="toast">{toast}</div>}
 
-      {toast && <div className="toast show">{toast}</div>}
-
-      {isDesktop && (
-        <>
-          <div className="hero-copy">
-            <div className="eyebrow">50 / 10 rhythm</div>
-            <h1>{running ? (isStudy ? "Protect your best attention." : "Recover without guilt.") : "A calmer desk for focused work."}</h1>
-            <p>
-              The original web timer now lives inside a desktop shell with native
-              controls, notifications, and a cleaner workspace.
-            </p>
-          </div>
-
-          <div className="mascot-container">
-            <Mascot state={running ? (phase === "study" ? "studying" : "sleeping") : "idle"} gender={settings.mascotGender} onToggleGender={toggleGender} />
-            <button
-              className="gender-toggle"
-              onClick={toggleGender}
-              aria-label="Toggle mascot gender"
-              title="Toggle mascot gender"
-              type="button"
-            >
-              {settings.mascotGender === "boy" ? "♀" : "♂"}
-            </button>
-          </div>
-
-          <div className={`phase-badge ${phase}`}>
-            {isStudy ? <Pencil size={14} /> : <Coffee size={14} />}
-            <span>{isStudy ? "Focus mode" : "Break mode"}</span>
-          </div>
-        </>
-      )}
-
-      <div className={`timer-card ${!isDesktop ? 'web-card' : ''}`}>
-        {!isDesktop && (
-          <div className="web-card-header">
-            <Mascot state={running ? (phase === "study" ? "studying" : "sleeping") : "idle"} gender={settings.mascotGender} onToggleGender={toggleGender} />
-            <div className={`phase-badge-inline ${phase}`}>
-              {isStudy ? <Pencil size={12} /> : <Coffee size={12} />}
-              <span>{isStudy ? "Focus" : "Break"}</span>
+        <div className="desk-container">
+          {/* Top Utility Bar */}
+          <header className="desk-topbar">
+            <div className="desk-brand">
+              <div className="desk-brand-mark" aria-hidden="true">
+                {isStudy ? <Pencil size={17} /> : <Coffee size={17} />}
+              </div>
+              <div className="desk-brand-text">
+                <h1>Pomodoro Desk</h1>
+                <span>
+                  {fmtMinutes(settings.focusMinutes)}m focus · {fmtMinutes(settings.breakMinutes)}m break
+                </span>
+              </div>
             </div>
-          </div>
-        )}
 
-        {isDesktop ? (
-          <div className="timer-card__header">
-            <div>
-              <div className="section-label">Current session</div>
-              <h2>{isStudy ? "Deep focus sprint" : "Recovery window"}</h2>
+            <div className="desk-topbar-actions">
+              <button
+                className="icon-pill-btn icon-only"
+                onClick={() => toggleSetting("soundEnabled")}
+                title={settings.soundEnabled ? "Sound on" : "Sound muted"}
+                aria-label={settings.soundEnabled ? "Mute sound" : "Enable sound"}
+                type="button"
+              >
+                {settings.soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              </button>
+              <button
+                className="icon-pill-btn"
+                onClick={() => setShowSettings(true)}
+                title="Settings"
+                type="button"
+              >
+                <Settings size={15} />
+                <span>Settings</span>
+              </button>
             </div>
-            <button
-              className="settings-btn"
-              onClick={() => setShowSettings(true)}
-              title="Settings"
-              type="button"
-            >
-              <Settings size={18} />
-            </button>
-          </div>
-        ) : (
-          <button
-            className="settings-btn-web"
-            onClick={() => setShowSettings(true)}
-            title="Settings"
-            type="button"
-          >
-            <Settings size={16} />
-          </button>
-        )}
+          </header>
 
-        <div className="timer-ring-wrap">
-          <svg className="timer-svg" viewBox="0 0 200 200">
-            <circle className="ring-track" cx="100" cy="100" r="88" />
-            <circle
-              className="ring-progress"
-              cx="100"
-              cy="100"
-              r="88"
-              stroke={isStudy ? "#F4A07A" : "#5DCAA5"}
-              strokeDasharray={CIRC}
-              strokeDashoffset={offset}
-            />
-          </svg>
-          <div className="timer-center">
-            <div className="timer-digits">{fmt(remaining)}</div>
-            <div className="timer-label">{isStudy ? "minutes left" : "break remaining"}</div>
-          </div>
+          {/* Two-Column Cozy Desk */}
+          <main className="desk-grid">
+            {/* Left Column: Focus Stage */}
+            <section className="desk-card focus-stage-card" aria-label="Timer">
+              <div className="phase-tabs" role="tablist" aria-label="Session phase">
+                <button
+                  className={`phase-tab${isStudy ? " active study" : ""}`}
+                  onClick={() => switchPhase("study")}
+                  role="tab"
+                  aria-selected={isStudy}
+                  type="button"
+                >
+                  <Pencil size={13} />
+                  <span>Focus</span>
+                </button>
+                <button
+                  className={`phase-tab${!isStudy ? " active break" : ""}`}
+                  onClick={() => switchPhase("break")}
+                  role="tab"
+                  aria-selected={!isStudy}
+                  type="button"
+                >
+                  <Coffee size={13} />
+                  <span>{isLongBreak ? "Long Break" : "Break"}</span>
+                </button>
+              </div>
+
+              <div className="timer-ring-wrap">
+                <svg className="timer-svg" viewBox="0 0 200 200">
+                  <circle className="ring-track" cx="100" cy="100" r="88" />
+                  <circle className="ring-inner-guide" cx="100" cy="100" r="76" />
+                  <circle
+                    className="ring-progress"
+                    cx="100"
+                    cy="100"
+                    r="88"
+                    stroke={isStudy ? "#D97252" : "#5E9C82"}
+                    strokeDasharray={CIRC}
+                    strokeDashoffset={offset}
+                  />
+                </svg>
+                <div className="timer-center">
+                  <div className="timer-digits">{fmt(remaining)}</div>
+                  <div className="timer-label">{isStudy ? "focus time" : "break time"}</div>
+                </div>
+              </div>
+
+              <p className="timer-status-note">
+                {isStudy
+                  ? running
+                    ? "One uninterrupted block. Stay with the page in front of you."
+                    : "Set a clear intention on the desk and begin when ready."
+                  : running
+                    ? "Step away from the screen, stretch, and let your mind settle."
+                    : "Take a quiet pause before your next focus block."}
+              </p>
+
+              <div className="btn-row">
+                <button className="btn-reset" onClick={reset} title="Reset (R)" type="button">
+                  <RotateCcw size={15} />
+                  <span>Reset</span>
+                </button>
+                <button className={`btn-main ${phase}`} onClick={toggle} type="button">
+                  {running ? <Pause size={17} /> : <Play size={17} />}
+                  <span>
+                    {running ? "Pause" : remaining === total ? "Start session" : "Resume"}
+                  </span>
+                </button>
+              </div>
+
+              <div className="cycle-footer">
+                <div className="cycle-dots" aria-label="4-session cycle progress">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div
+                      key={i}
+                      className={`dot${i < cycleIndex ? " done" : ""}${i === cycleIndex ? " active" : ""}`}
+                    />
+                  ))}
+                </div>
+                <span className="cycle-note">
+                  {stats.sessions === 0
+                    ? "4-session rhythm"
+                    : `${sessionsUntilCycleEnd} left in cycle`}
+                </span>
+              </div>
+            </section>
+
+            {/* Right Column: Companion & Desk Panel */}
+            <aside className="companion-column" aria-label="Companion and session details">
+              {/* Living Companion Stage */}
+              <div className="desk-card companion-card">
+                <div className="companion-header">
+                  <span className="companion-label">Study Buddy</span>
+                  <button
+                    className="gender-toggle-pill"
+                    onClick={toggleGender}
+                    aria-label="Switch mascot"
+                    type="button"
+                  >
+                    <span>{settings.mascotGender === "boy" ? "Boy" : "Girl"}</span>
+                    <span>↻</span>
+                  </button>
+                </div>
+
+                <div className={`companion-stage ${mascotState}`}>
+                  <div className="companion-lamp-glow" aria-hidden="true" />
+                  <div className="companion-desk-line" aria-hidden="true" />
+                  <div className="companion-prop left" aria-hidden="true">
+                    <BookOpen size={18} />
+                  </div>
+                  <div className="companion-prop right" aria-hidden="true">
+                    <Coffee size={18} />
+                  </div>
+
+                  <Mascot
+                    state={mascotState}
+                    gender={settings.mascotGender}
+                    onToggleGender={toggleGender}
+                  />
+
+                  <div className="companion-speech">{companionCaption}</div>
+                </div>
+              </div>
+
+              {/* Focus Intention Input */}
+              <div className="desk-card intention-card">
+                <div className="intention-header">
+                  <span>Working on</span>
+                  {intention.text && (
+                    <button
+                      className="intention-clear-btn"
+                      onClick={() => setIntention({ text: "", done: false })}
+                      type="button"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <div className="intention-input-wrap">
+                  <button
+                    className={`intention-check-btn${intention.done ? " checked" : ""}`}
+                    onClick={() =>
+                      setIntention((prev) => ({ ...prev, done: !prev.done }))
+                    }
+                    aria-label={intention.done ? "Mark task incomplete" : "Mark task complete"}
+                    type="button"
+                  >
+                    <Check size={13} />
+                  </button>
+                  <input
+                    className={`intention-input${intention.done ? " done" : ""}`}
+                    type="text"
+                    placeholder="What are you focusing on?"
+                    value={intention.text}
+                    maxLength={80}
+                    onChange={(e) =>
+                      setIntention((prev) => ({ ...prev, text: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              {/* Daily Goal & Stats */}
+              <div className="desk-card stats-card">
+                <div className="daily-goal-header">
+                  <Target size={14} />
+                  <span>
+                    Daily Goal: {stats.dailySessions} of {settings.dailyGoal}
+                  </span>
+                  {dailyGoalReached && <span className="goal-reached">Reached</span>}
+                </div>
+                <div className="daily-goal-bar">
+                  <div
+                    className="daily-goal-fill"
+                    style={{ width: `${dailyGoalProgress}%` }}
+                  />
+                </div>
+
+                <div className="stats-grid">
+                  <div className="stat-tile">
+                    <div className="stat-val">
+                      {stats.dailySessions}/{settings.dailyGoal}
+                    </div>
+                    <div className="stat-lbl">Today</div>
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-val">{stats.sessions}</div>
+                    <div className="stat-lbl">Total</div>
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-val">{fmtMinutes(stats.focusMinutes)}m</div>
+                    <div className="stat-lbl">Focus</div>
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-val">
+                      {stats.streak} <Flame size={13} />
+                    </div>
+                    <div className="stat-lbl">Streak</div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </main>
         </div>
-
-        {isDesktop && (
-          <p className="timer-summary">
-            {isStudy
-              ? "One uninterrupted block, then a proper reset."
-              : "Step away, stretch, breathe, then come back clear."}
-          </p>
-        )}
-
-        <div className={`session-info ${!isDesktop ? 'web-compact' : ''}`}>
-          <div className="stat">
-            <div className="stat-val">{stats.dailySessions}/{settings.dailyGoal}</div>
-            <div className="stat-lbl">Today{dailyGoalReached && " ✓"}</div>
-          </div>
-          {isDesktop && <div className="divider" />}
-          <div className="stat">
-            <div className="stat-val">{stats.sessions}</div>
-            <div className="stat-lbl">Total</div>
-          </div>
-          {isDesktop && <div className="divider" />}
-          <div className="stat">
-            <div className="stat-val">{fmtMinutes(stats.focusMinutes)}m</div>
-            <div className="stat-lbl">Focus time</div>
-          </div>
-          {isDesktop && <div className="divider" />}
-          <div className="stat">
-            <div className="stat-val">
-              {stats.streak} <Flame size={14} />
-            </div>
-            <div className="stat-lbl">Streak</div>
-          </div>
-        </div>
-
-        <div className="btn-row">
-          <button className="btn-reset" onClick={reset} title="Reset" type="button">
-            <RotateCcw size={16} />
-            <span>Reset</span>
-          </button>
-          <button className={`btn-main ${phase}`} onClick={toggle} type="button">
-            {running ? <Pause size={18} /> : <Play size={18} />}
-            <span>
-              {running ? "Pause session" : remaining === total ? "Start session" : "Resume"}
-            </span>
-          </button>
-        </div>
-
-        {/* Daily Goal Progress Bar */}
-        <div className="daily-goal-section">
-          <div className="daily-goal-header">
-            <Target size={14} />
-            <span>Daily Goal: {stats.dailySessions} of {settings.dailyGoal}</span>
-            {dailyGoalReached && <span className="goal-reached">Reached!</span>}
-          </div>
-          <div className="daily-goal-bar">
-            <div className="daily-goal-fill" style={{ width: `${dailyGoalProgress}%` }} />
-          </div>
-        </div>
-
-        {isDesktop && (
-          <>
-            <div className="cycle-dots">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={`dot${i < cycleIndex ? " done" : ""}${i === cycleIndex ? " active" : ""}`}
-                />
-              ))}
-            </div>
-            <div className="cycle-note">
-              {stats.sessions === 0
-                ? "Complete your first focus block to start the cycle."
-                : `${sessionsUntilCycleEnd} session${sessionsUntilCycleEnd === 1 ? "" : "s"} until you wrap this cycle.`}
-            </div>
-          </>
-        )}
       </div>
 
       {/* Settings Panel */}
-      <div className={`settings-panel ${showSettings ? 'open' : ''}`}>
+      <div className={`settings-panel ${showSettings ? "open" : ""}`}>
         <div className="settings-panel-header">
           <button
             className="settings-back-btn"
             onClick={() => setShowSettings(false)}
+            aria-label="Back"
             type="button"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={18} />
           </button>
           <h3>Settings</h3>
           <button
             className="settings-close-btn"
             onClick={() => setShowSettings(false)}
+            aria-label="Close settings"
             type="button"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
@@ -1274,24 +1374,22 @@ export default function Timer() {
                   value={draftDurations.breakMinutes}
                 />
               </label>
-              {isDesktop && (
-                <label className="settings-duration-field">
-                  <span>Long Break (min)</span>
-                  <input
-                    inputMode="decimal"
-                    min="0.05"
-                    onChange={(event) =>
-                      setDraftDurations((current) => ({
-                        ...current,
-                        longBreakMinutes: event.target.value,
-                      }))
-                    }
-                    step="0.05"
-                    type="number"
-                    value={draftDurations.longBreakMinutes}
-                  />
-                </label>
-              )}
+              <label className="settings-duration-field">
+                <span>Long Break (min)</span>
+                <input
+                  inputMode="decimal"
+                  min="0.05"
+                  onChange={(event) =>
+                    setDraftDurations((current) => ({
+                      ...current,
+                      longBreakMinutes: event.target.value,
+                    }))
+                  }
+                  step="0.05"
+                  type="number"
+                  value={draftDurations.longBreakMinutes}
+                />
+              </label>
               <label className="settings-duration-field">
                 <span>Daily Goal</span>
                 <input
@@ -1325,7 +1423,7 @@ export default function Timer() {
                 type="button"
               >
                 <div className="settings-toggle-icon">
-                  {settings.soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+                  {settings.soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
                 </div>
                 <div className="settings-toggle-text">
                   <strong>Sound</strong>
@@ -1340,7 +1438,7 @@ export default function Timer() {
                 type="button"
               >
                 <div className="settings-toggle-icon">
-                  {settings.notificationsEnabled ? <BellRing size={18} /> : <BellOff size={18} />}
+                  {settings.notificationsEnabled ? <BellRing size={17} /> : <BellOff size={17} />}
                 </div>
                 <div className="settings-toggle-text">
                   <strong>Notifications</strong>
@@ -1355,7 +1453,7 @@ export default function Timer() {
                 type="button"
               >
                 <div className="settings-toggle-icon">
-                  <Zap size={18} />
+                  <Zap size={17} />
                 </div>
                 <div className="settings-toggle-text">
                   <strong>Auto-start Break</strong>
@@ -1370,7 +1468,7 @@ export default function Timer() {
                 type="button"
               >
                 <div className="settings-toggle-icon">
-                  <Play size={18} />
+                  <Play size={17} />
                 </div>
                 <div className="settings-toggle-text">
                   <strong>Auto-start Focus</strong>
@@ -1379,36 +1477,46 @@ export default function Timer() {
                 <div className={`settings-toggle-switch${settings.autoStartFocus ? " on" : ""}`} />
               </button>
 
+              <button
+                className={`settings-toggle-item${settings.longBreakEnabled ? " active" : ""}`}
+                onClick={() => toggleSetting("longBreakEnabled")}
+                type="button"
+              >
+                <div className="settings-toggle-icon">
+                  <Coffee size={17} />
+                </div>
+                <div className="settings-toggle-text">
+                  <strong>Long Breaks</strong>
+                  <span>
+                    {settings.longBreakEnabled
+                      ? `${fmtMinutes(settings.longBreakMinutes)}m every 4 sessions`
+                      : "Disabled"}
+                  </span>
+                </div>
+                <div className={`settings-toggle-switch${settings.longBreakEnabled ? " on" : ""}`} />
+              </button>
+
               {isDesktop && (
                 <>
-                  <button
-                    className={`settings-toggle-item${settings.longBreakEnabled ? " active" : ""}`}
-                    onClick={() => toggleSetting("longBreakEnabled")}
-                    type="button"
-                  >
-                    <div className="settings-toggle-icon">
-                      <Coffee size={18} />
-                    </div>
-                    <div className="settings-toggle-text">
-                      <strong>Long Breaks</strong>
-                      <span>{settings.longBreakEnabled ? `${fmtMinutes(settings.longBreakMinutes)}m every 4 sessions` : "Disabled"}</span>
-                    </div>
-                    <div className={`settings-toggle-switch${settings.longBreakEnabled ? " on" : ""}`} />
-                  </button>
-
                   <button
                     className={`settings-toggle-item${windowState.isAlwaysOnTop ? " active" : ""}`}
                     onClick={handleAlwaysOnTop}
                     type="button"
                   >
                     <div className="settings-toggle-icon">
-                      <MonitorUp size={18} />
+                      <MonitorUp size={17} />
                     </div>
                     <div className="settings-toggle-text">
                       <strong>Always on Top</strong>
-                      <span>{windowState.isAlwaysOnTop ? "Window pinned above others" : "Keep window floating"}</span>
+                      <span>
+                        {windowState.isAlwaysOnTop
+                          ? "Window pinned above others"
+                          : "Keep window floating"}
+                      </span>
                     </div>
-                    <div className={`settings-toggle-switch${windowState.isAlwaysOnTop ? " on" : ""}`} />
+                    <div
+                      className={`settings-toggle-switch${windowState.isAlwaysOnTop ? " on" : ""}`}
+                    />
                   </button>
 
                   <button
@@ -1417,7 +1525,7 @@ export default function Timer() {
                     type="button"
                   >
                     <div className="settings-toggle-icon">
-                      <Minimize2 size={18} />
+                      <Minimize2 size={17} />
                     </div>
                     <div className="settings-toggle-text">
                       <strong>Mini Mode</strong>
@@ -1430,7 +1538,7 @@ export default function Timer() {
             </div>
           </div>
 
-          {/* Mascot & Other */}
+          {/* Mascot */}
           <div className="settings-section">
             <div className="settings-section-title">Appearance</div>
             <div className="settings-toggle-list">
@@ -1440,7 +1548,7 @@ export default function Timer() {
                 type="button"
               >
                 <div className="settings-toggle-icon">
-                  <Pencil size={18} />
+                  <Pencil size={17} />
                 </div>
                 <div className="settings-toggle-text">
                   <strong>Mascot</strong>
@@ -1455,7 +1563,7 @@ export default function Timer() {
           <div className="settings-section">
             <div className="settings-section-title">Data</div>
             <button className="settings-danger-btn" onClick={resetStats} type="button">
-              <Trash2 size={16} />
+              <Trash2 size={15} />
               <span>Reset All Statistics</span>
             </button>
           </div>
@@ -1466,7 +1574,6 @@ export default function Timer() {
       {showSettings && (
         <div className="settings-overlay" onClick={() => setShowSettings(false)} />
       )}
-      </div>
     </div>
   );
 }
